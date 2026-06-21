@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok OAuth — Oddly Actual Auto Poster</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #0f0f0f; color: #f0f0f0; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+    .card { background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 40px; max-width: 560px; width: 100%; text-align: center; }
+    h1 { font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
+    .sub { color: #888; font-size: 0.9rem; margin-bottom: 32px; }
+    .label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: #888; margin-bottom: 8px; }
+    #code-box { width: 100%; background: #111; border: 2px solid #fe2c55; border-radius: 8px; color: #fe2c55; font-family: "SF Mono", "Fira Code", monospace; font-size: 0.95rem; padding: 14px 16px; text-align: center; word-break: break-all; resize: none; outline: none; }
+    .copy-btn { margin-top: 16px; background: #fe2c55; color: #fff; border: none; border-radius: 8px; padding: 12px 32px; font-size: 0.95rem; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.15s; }
+    .copy-btn:hover { background: #e01e45; }
+    .copy-btn.copied { background: #25a244; }
+    .instruction { margin-top: 28px; background: #111; border-radius: 8px; padding: 16px; font-size: 0.85rem; color: #bbb; line-height: 1.6; text-align: left; }
+    .instruction code { color: #fe2c55; font-family: monospace; }
+    .error-card { border-color: #ff4444; }
+    .error-card #code-box { border-color: #ff4444; color: #ff4444; }
+    .error-title { color: #ff4444; }
+  </style>
+</head>
+<body>
+<div class="card" id="card">
+  <h1 id="title">TikTok Authorization</h1>
+  <p class="sub" id="sub">Oddly Actual Auto Poster</p>
+
+  <div class="label" id="code-label">Your authorization code</div>
+  <textarea id="code-box" rows="3" readonly></textarea>
+  <button class="copy-btn" id="copy-btn" onclick="copyCode()">Copy Code</button>
+
+  <div class="instruction" id="instruction">
+    Copy the code above, then paste it into the terminal where<br>
+    <code>python3 scripts/auth_tiktok.py</code> is waiting for input.
+  </div>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const code   = params.get('code');
+  const error  = params.get('error');
+  const errDesc = params.get('error_description') || params.get('error_description') || '';
+
+  const codeBox    = document.getElementById('code-box');
+  const title      = document.getElementById('title');
+  const sub        = document.getElementById('sub');
+  const codeLabel  = document.getElementById('code-label');
+  const instruction = document.getElementById('instruction');
+  const card       = document.getElementById('card');
+  const copyBtn    = document.getElementById('copy-btn');
+
+  if (error) {
+    card.classList.add('error-card');
+    title.classList.add('error-title');
+    title.textContent = 'Authorization Failed';
+    sub.textContent   = error;
+    codeLabel.textContent = 'Error Details';
+    codeBox.value = errDesc || error;
+    copyBtn.style.display = 'none';
+    instruction.innerHTML = 'TikTok returned an error. Close this window and re-run <code>python3 scripts/auth_tiktok.py</code>.';
+  } else if (code) {
+    codeBox.value = code;
+    codeBox.select();
+    instruction.innerHTML = 'Copy the code above, then paste it into the terminal where<br><code>python3 scripts/auth_tiktok.py</code> is waiting for input.<br><br><strong>The code expires in ~10 minutes — paste it quickly.</strong>';
+  } else {
+    title.textContent = 'No Code Found';
+    sub.textContent   = 'This page receives TikTok OAuth redirects.';
+    codeBox.value = '(no code in URL — this page is only useful after a TikTok OAuth redirect)';
+    copyBtn.style.display = 'none';
+    instruction.innerHTML = 'Open this page only after authorizing via <code>python3 scripts/auth_tiktok.py</code>.';
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText(codeBox.value).then(() => {
+      copyBtn.textContent = 'Copied!';
+      copyBtn.classList.add('copied');
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy Code';
+        copyBtn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
